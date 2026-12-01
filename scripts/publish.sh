@@ -8,6 +8,14 @@ name=$(git config user.name)
 email=$(git config user.email)
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
+# Keep the files the live page uses right now, so anyone mid-visit or on a cached copy isn't cut off.
+if git -c credential.helper= -c credential.helper='!gh auth git-credential' clone -q --depth 1 -b gh-pages "$remote" "$out/.live"; then
+  mkdir -p "$out/assets"
+  for f in $(grep -oE 'assets/[A-Za-z0-9._-]+' "$out/.live/index.html" | sort -u); do
+    if [ -f "$out/.live/$f" ]; then cp "$out/.live/$f" "$out/$f"; fi
+  done
+  rm -rf "$out/.live"
+fi
 cp -R dist/. "$out/"
 touch "$out/.nojekyll"
 cd "$out"

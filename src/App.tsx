@@ -3,6 +3,8 @@ import { motion, MotionConfig } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Backdrop, Logo } from './components/art'
 import { Toasts } from './components/ui'
+import { UpdateCard } from './components/UpdateCard'
+import { protectStorage } from './lib/persist'
 import { go, useDark, useReduced, useRoute, useToday, type Route } from './lib/hooks'
 import { Planner } from './screens/Planner'
 import { Saved } from './screens/Saved'
@@ -10,7 +12,7 @@ import { Settings } from './screens/Settings'
 import { Today } from './screens/Today'
 import { Wardrobe } from './screens/Wardrobe'
 import { openDay, setPrefs } from './state/actions'
-import { useSaveFailed } from './state/store'
+import { useSaveFailed, useStore } from './state/store'
 
 const TABS: { route: Route; label: string; Icon: typeof House }[] = [
   { route: 'today', label: 'Today', Icon: House },
@@ -38,6 +40,7 @@ export function App() {
   const dark = useDark()
   const reduced = useReduced()
   const saveFailed = useSaveFailed()
+  const hasData = useStore((s) => Object.keys(s.days).length + s.saved.length + s.customColours.length + Object.values(s.wardrobe).reduce((n, w) => n + w.owned.length, 0) > 0)
   // null means "whatever today is", so the screen rolls over by itself at midnight.
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
@@ -45,6 +48,8 @@ export function App() {
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
 
+  // Ask only once there is something worth protecting.
+  useEffect(() => { if (hasData) protectStorage() }, [hasData])
   useEffect(() => { openDay() }, [today])
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -88,6 +93,7 @@ export function App() {
         </main>
       </div>
       <Toasts />
+      <UpdateCard />
     </MotionConfig>
   )
 }

@@ -11,9 +11,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // wait for "Update now"; see src/lib/update.ts
+      injectRegister: null,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], cleanupOutdatedCaches: true },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], cleanupOutdatedCaches: true, clientsClaim: true, importScripts: ['sw-handoff.js'], globIgnores: ['**/registerSW.js', '**/sw-handoff.js'] },
       manifest: {
         id: 'hue-today',
         name: 'hue today.',
