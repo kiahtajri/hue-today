@@ -41,12 +41,14 @@ Everything lives in `src/data/colours.ts`, one line per colour:
 // name         hex        family  undertone  moods (e everyday, p pastel, t earthy, c colourful)
 ```
 
-Add `, 1` at the end for a neutral that pairs with anything. Lightness and saturation are measured for
+Add `s` to the moods for a sportswear-only colour. Add `, 1` at the end for a neutral that pairs with anything. Lightness and saturation are measured for
 you. Renaming a colour changes its id, so people who marked it in their wardrobe need to mark it again.
 
 - **Palette names:** `src/data/names.ts`
 - **Mood labels, garments for each style:** `src/data/moods.ts`
 - **Matching rules** (favourite pairs, clashes, contrast): `src/engine/harmony.ts`
+- **Outfit styles** (Everyday, Sportswear, and how to add more): `src/data/lines.ts`
+- **Sportswear sets, names and loading messages:** `src/data/sport.ts`
 - **Explanations:** `src/engine/describe.ts`
 
 Run `npm test` afterwards. It generates hundreds of outfits and tells you if something stops working.
@@ -74,7 +76,7 @@ src/screens     Today, Planner, Saved, Wardrobe, Settings
 tests           automated tests
 ```
 
-Data is kept in LocalStorage under `hue-today`. Clearing your browser's site data erases it, so use
+Data is kept in LocalStorage under `hue-today`, with sportswear under `hue-today:sport`. Clearing your browser's site data erases it, so use
 **Settings → Export backup** now and then. Each address keeps its own data: to move from localhost to
 your published app, export from one and import into the other.
 

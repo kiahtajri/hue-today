@@ -5,14 +5,17 @@ import { Sparkle, Swatch, GarmentArt } from '../components/art'
 import { MESSAGES, MIX_MS, Mixing } from '../components/Mixing'
 import { PieceCard } from '../components/PieceCard'
 import { ChooseSheet, HistorySheet, PlanSheet, ShareSheet } from '../components/sheets'
-import { Chips, Confirm } from '../components/ui'
+import { ActivityPicker, LinePicker } from '../components/LinePicker'
+import { Chips, Confirm, Switch } from '../components/ui'
+import { ACTIVITY_LABEL, barefootOk, FOOTWEAR_LABEL, headwearFor, LINE_INFO } from '../data/lines'
+import { SPORT_MESSAGES } from '../data/sport'
 import { HEADWEAR_LABEL, MOOD_INFO, STYLE_LABEL } from '../data/moods'
 import { clock, greeting, longDate, weekOf, weekday } from '../lib/dates'
 import { useMedia, useNow, useReduced } from '../lib/hooks'
 import { toast } from '../lib/toast'
-import { changeHeadwear, changeStyle, cycleGarment, generateFor, isSaved, planOutfit, quickSwap, setMood, setStatus, snapshotDay, toggleLock, toggleSaved } from '../state/actions'
+import { buildFor, changeActivity, changeFootwear, changeHeadwear, changeModest, changeStyle, setLine, cycleGarment, generateFor, isSaved, planOutfit, quickSwap, setMood, setStatus, snapshotDay, toggleLock, toggleSaved } from '../state/actions'
 import { useStore } from '../state/store'
-import { HEADWEAR, MOODS, SLOTS, STYLES, type Mood, type Slot } from '../types'
+import { FOOTWEAR, MOODS, SLOTS, STYLES, type Line, type Mood, type Slot } from '../types'
 
 function WeekStrip({ date, today, onPick }: { date: string; today: string; onPick: (d: string) => void }) {
   const days = useStore((s) => s.days)
@@ -56,8 +59,10 @@ export function Today({ date, today, onPick }: { date: string; today: string; on
   const isToday = date === today
   const editable = date >= today
   const outfit = entry?.outfit
+  const build = buildFor(prefs)
+  const sport = prefs.line === 'sport'
   const slots = outfit ? SLOTS.filter((s) => outfit.pieces[s]) : []
-  const allLocked = !!outfit && slots.length > 0 && slots.every((s) => outfit.pieces[s]!.locked) && (prefs.headwear === 'none' || !!outfit.pieces.head)
+  const allLocked = !!outfit && slots.length > 0 && slots.every((s) => outfit.pieces[s]!.locked) && outfit.line === build.line && (build.headwear === 'none' || !!outfit.pieces.head) && (build.footwear === 'none' || !!outfit.pieces.shoes)
 
   const generate = () => {
     if (mixing) return
@@ -73,13 +78,22 @@ export function Today({ date, today, onPick }: { date: string; today: string; on
       if (had) toast(`Meet ${r.value.name}.`, { label: 'Undo', run: undo })
     }
     if (reduced) { reveal(); return }
-    setMixing({ message: MESSAGES[Math.floor(Math.random() * MESSAGES.length)], colours: SLOTS.flatMap((s) => r.value.pieces[s]?.paint.hex ?? []) })
+    const words = sport && Math.random() < 0.65 ? SPORT_MESSAGES : MESSAGES
+    setMixing({ message: words[Math.floor(Math.random() * words.length)], colours: SLOTS.flatMap((s) => r.value.pieces[s]?.paint.hex ?? []) })
     page.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     timer.current = window.setTimeout(reveal, MIX_MS)
   }
   const ask = () => (entry && entry.status !== 'draft' && !allLocked ? setPanel('replace') : generate())
   const keptNote = () => toast('This outfit is kept as it is. Your choice applies from the next palette.')
   const pickMood = (m: Mood) => { setMood(m); if (entry) toast(`${MOOD_INFO[m].label} it is, from your next palette.`) }
+  const pickLine = (l: Line) => { if (l === prefs.line) return; setLine(l); setProblem(''); if (entry) toast(`${LINE_INFO[l].label} it is, from your next palette.`) }
+  const tell = (r: { applied: boolean; message?: string }) => { if (r.message) toast(r.message); else if (!r.applied) keptNote() }
+  const stylePicker = (
+    <>
+      <LinePicker value={prefs.line} onChange={pickLine} />
+      {sport && <ActivityPicker className="mt-3" value={prefs.activity} onChange={(a) => tell(changeActivity(a, date))} />}
+    </>
+  )
   const swap = (s: Slot) => { const r = quickSwap(date, s); if (!r.ok && r.message) toast(r.message) }
 
   const [hello, sub] = isToday ? [greeting(now), "let's find something lovely to wear today."]
@@ -103,14 +117,14 @@ export function Today({ date, today, onPick }: { date: string; today: string; on
             <Sparkle className="twinkle absolute right-6 top-6 h-8 w-8" />
             <Sparkle className="twinkle absolute right-14 top-12 h-4 w-4 [animation-delay:-1.4s]" colour="var(--pink)" />
             <div className="pr-16">
-              <p className="text-sm font-bold text-muted">{isToday ? "Today's little palette" : `${weekday(date)}'s little palette`}{entry && entry.status !== 'draft' && ` · ${entry.status}`}</p>
+              <p className="text-sm font-bold text-muted">{isToday ? "Today's little palette" : `${weekday(date)}'s little palette`}{outfit?.line === 'sport' && !mixing && ` · ${outfit.activity && outfit.activity !== 'general' ? ACTIVITY_LABEL[outfit.activity] : LINE_INFO.sport.label}`}{entry && entry.status !== 'draft' && ` · ${entry.status}`}</p>
               <h2 className="text-3xl font-semibold" aria-live="polite">{mixing ? '...' : outfit ? outfit.name : 'A fresh page'}</h2>
             </div>
 
             <div className="relative mt-5">
               <AnimatePresence>{mixing && <Mixing key="mix" {...mixing} wide={wide} />}</AnimatePresence>
               {outfit ? (
-                <ul key={mixing ? 'mixing' : outfit.id} className={`grid grid-cols-2 gap-x-4 gap-y-7 ${slots.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} ${mixing ? 'invisible' : ''}`}>
+                <ul key={mixing ? 'mixing' : outfit.id} className={`grid grid-cols-2 gap-x-4 gap-y-7 ${slots.length === 2 ? 'sm:grid-cols-2' : slots.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} ${mixing ? 'invisible' : ''}`}>
                   {slots.map((s, i) => (
                     <PieceCard key={s} slot={s} piece={outfit.pieces[s]!} index={i} editable={editable} showHex={prefs.showHex}
                       onSwap={() => swap(s)} onChoose={() => setPanel({ choose: s })} onLock={() => toggleLock(date, s)}
@@ -165,7 +179,8 @@ export function Today({ date, today, onPick }: { date: string; today: string; on
               <a className="btn mt-2" href="#/wardrobe">Open Wardrobe</a>
             </div>
           )}
-          {editable && <div className="mt-5 lg:hidden"><Chips label="Colour mood" options={MOODS} value={prefs.mood} text={(m) => MOOD_INFO[m].short} onChange={pickMood} className="justify-center" /></div>}
+          {editable && <div className="mx-auto mt-5 max-w-md lg:hidden">{stylePicker}</div>}
+          {editable && <div className="mt-4 lg:hidden"><Chips label="Colour mood" options={MOODS} value={prefs.mood} text={(m) => MOOD_INFO[m].short} onChange={pickMood} className="justify-center" /></div>}
           {editable && (
             <button className="btn btn-butter mt-4 lg:mt-5 w-full !min-h-[60px] !text-lg" onClick={ask} disabled={!!mixing}>
               <Sparkle className="h-6 w-6" colour="#C08E2E" /> {outfit ? 'Surprise me with colours!' : isToday ? "Generate today's outfit" : `Generate ${weekday(date)}'s outfit`}
@@ -176,6 +191,10 @@ export function Today({ date, today, onPick }: { date: string; today: string; on
 
         {editable && (
           <aside className="grid content-start gap-5" aria-label="Outfit preferences">
+            <section className="card hidden p-4 lg:block">
+              <h2 className="mb-2 px-1 text-xl font-semibold">Outfit style</h2>
+              {stylePicker}
+            </section>
             <section className="glass hidden lg:block rounded-[30px_26px_32px_25px] p-4">
               <h2 className="px-1 text-xl font-semibold">Colour mood</h2>
               <div className="mt-2 grid gap-1" role="group" aria-label="Colour mood">
@@ -195,7 +214,14 @@ export function Today({ date, today, onPick }: { date: string; today: string; on
               <h2 className="mb-2 px-1 text-xl font-semibold">Outfit</h2>
               <Chips label="Outfit" options={STYLES} value={prefs.style} text={(v) => STYLE_LABEL[v]} onChange={(v) => { if (!changeStyle(v, date)) keptNote() }} />
               <h2 className="mb-2 mt-4 px-1 text-xl font-semibold">Headwear</h2>
-              <Chips label="Headwear" options={HEADWEAR} value={prefs.headwear} text={(v) => HEADWEAR_LABEL[v]} onChange={(v) => { const r = changeHeadwear(v, date); if (r.message) toast(r.message); else if (!r.applied) keptNote() }} />
+              <Chips label="Headwear" options={headwearFor(prefs.line)} value={build.headwear} text={(v) => HEADWEAR_LABEL[v]} onChange={(v) => tell(changeHeadwear(v, date))} />
+              {sport && barefootOk(prefs.activity) && (
+                <>
+                  <h2 className="mb-2 mt-4 px-1 text-xl font-semibold">On your feet</h2>
+                  <Chips label="On your feet" options={FOOTWEAR} value={prefs.footwear} text={(v) => FOOTWEAR_LABEL[v]} onChange={(v) => tell(changeFootwear(v, date))} />
+                </>
+              )}
+              {sport && <div className="mt-4 px-1"><Switch label="Modest activewear" note="Long sleeves and full-length bottoms." checked={prefs.modest} onChange={(v) => tell(changeModest(v, date))} /></div>}
             </section>
           </aside>
         )}

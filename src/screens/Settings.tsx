@@ -2,13 +2,14 @@ import { Download, Smartphone, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Chips, Confirm, PageTitle, Switch } from '../components/ui'
 import { HEADWEAR_LABEL, MOOD_INFO, STYLE_LABEL } from '../data/moods'
+import { LINE_INFO } from '../data/lines'
 import { clearInstall, useInstall, useMedia } from '../lib/hooks'
 import { playTap } from '../lib/taps'
 import { toast } from '../lib/toast'
 import { eraseEverything, exportData, importData, setPrefs, today } from '../state/actions'
 import { THEMES } from '../state/schema'
 import { useStore } from '../state/store'
-import { HEADWEAR, MOODS, STYLES } from '../types'
+import { HEADWEAR, LINES, MOODS, SPORT_HEADWEAR, STYLES } from '../types'
 
 const Group = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
   <section className="card p-5">
@@ -37,8 +38,13 @@ export function Settings() {
       <PageTitle title="settings" note="make it yours." />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Group title="Theme"><Chips label="Theme" options={THEMES} value={p.theme} onChange={(theme) => setPrefs({ theme })} text={(t) => ({ light: 'Light', dark: 'Dark', system: 'Follow system' })[t]} /></Group>
+        <Group title="Outfit style" note="Applies from your next palette."><Chips label="Outfit style" options={LINES} value={p.line} onChange={(line) => setPrefs({ line })} text={(l) => LINE_INFO[l].label} /></Group>
         <Group title="Outfit preference" note="Applies from your next palette."><Chips label="Outfit preference" options={STYLES} value={p.style} onChange={(style) => setPrefs({ style })} text={(s) => STYLE_LABEL[s]} /></Group>
         <Group title="Headwear" note="Applies from your next palette."><Chips label="Headwear" options={HEADWEAR} value={p.headwear} onChange={(headwear) => setPrefs({ headwear })} text={(h) => HEADWEAR_LABEL[h]} /></Group>
+        <Group title="Sportswear" note="Applies from your next sportswear palette.">
+          <Chips label="Sportswear headwear" options={SPORT_HEADWEAR} value={p.sportHeadwear} onChange={(sportHeadwear) => setPrefs({ sportHeadwear })} text={(h) => HEADWEAR_LABEL[h]} />
+          <div className="mt-2"><Switch label="Modest activewear" note="Long sleeves and full-length bottoms." checked={p.modest} onChange={(modest) => setPrefs({ modest })} /></div>
+        </Group>
         <Group title="Default colour mood" note="Each new day starts here."><Chips label="Default colour mood" options={MOODS} value={p.defaultMood} onChange={(m) => setPrefs({ defaultMood: m, mood: m })} text={(m) => MOOD_INFO[m].label} /></Group>
         <Group title="Little details">
           <Switch label="Use only my wardrobe" checked={p.wardrobeOnly} onChange={(wardrobeOnly) => setPrefs({ wardrobeOnly })} />

@@ -40,7 +40,7 @@ export function App() {
   const dark = useDark()
   const reduced = useReduced()
   const saveFailed = useSaveFailed()
-  const hasData = useStore((s) => Object.keys(s.days).length + s.saved.length + s.customColours.length + Object.values(s.wardrobe).reduce((n, w) => n + w.owned.length, 0) > 0)
+  const hasData = useStore((s) => Object.keys(s.days).length + s.saved.length + s.customColours.length + [...Object.values(s.wardrobe), ...Object.values(s.activewear)].reduce((n, w) => n + w.owned.length, 0) > 0)
   // null means "whatever today is", so the screen rolls over by itself at midnight.
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today

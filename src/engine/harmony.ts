@@ -1,5 +1,5 @@
 import { hueGap, labDistance, hexToLab } from '../lib/colour'
-import type { Colour, Family, Mood, Slot } from '../types'
+import type { Activity, Colour, Family, Mood, Slot } from '../types'
 
 export type Look = Partial<Record<Slot, Colour>>
 export type Strategy = 'complementary' | 'split' | 'analogous' | 'neutral-accent' | 'tonal' | 'triadic' | 'neutrals'
@@ -171,4 +171,44 @@ export function scoreLook(look: Look, mood: Mood): number {
     score += inMood >= 2 ? 6 : inMood === 1 ? 1 : -14
   }
   return score
+}
+
+/** A matching set: close in colour and the same kind of colour, so grey never "matches" a pale blue. */
+export const isSet = (a: Colour, b: Colour) => a.id === b.id || (a.family === b.family && colourDistance(a, b) < SAME)
+
+const DARK_BASICS: Family[] = ['black', 'grey', 'navy']
+const CLEAN_SHOES: Family[] = ['white', 'cream', 'grey']
+
+/** What changes when the outfit is for moving in. */
+export function sportBonus(look: Look, mood: Mood, activity: Activity = 'general'): number {
+  const { head, top, bottom, shoes } = look
+  let n = 0
+  if (top && bottom) {
+    const set = isSet(top, bottom)
+    const dark = (c: Colour) => isDark(c) && (c.neutral || DARK_BASICS.includes(c.family))
+    if (dark(top) && dark(bottom)) n -= 16 // the everyday black-on-black gym kit
+    else if (set) {
+      // Matching sets are a joy in activewear, as long as something else contrasts.
+      n += 10
+      if ([head, shoes].some((c) => c && colourDistance(c, top) > 0.12)) n += 4
+    }
+    if (bottom.neutral && !top.neutral) n += 5
+    if (!bottom.neutral && bottom.chroma < 0.08 && top.neutral) n += 4
+    if (bottom.lightness > 0.9) n -= 5
+    // Mid browns are lovely on tops, but few people own them as leggings or joggers.
+    if (bottom.family === 'brown' && bottom.lightness > 0.46) n -= 7
+    else if (['black', 'grey', 'navy', 'brown'].includes(bottom.family) || bottom.id === 'dark-plum' || bottom.id === 'taupe') n += 2
+  }
+  if (head && top && bottom) {
+    if (head.neutral) n += 1
+    if ([top, bottom].some((c) => colourDistance(c, head) < SAME)) n += 4
+  }
+  if (shoes) {
+    const trail = activity === 'hiking' || activity === 'outdoor'
+    if (trail ? shoes.family === 'brown' || shoes.family === 'beige' || shoes.family === 'grey' : CLEAN_SHOES.includes(shoes.family)) n += 5
+    else if (shoes.family === 'brown' && mood !== 'earthy') n -= 7
+  }
+  if (activity === 'hiking' || activity === 'outdoor') n += 1.5 * [top, bottom].filter((c) => c && ['sage', 'green', 'brown', 'beige'].includes(c.family)).length
+  if (activity === 'yoga' || activity === 'pilates') n -= 2 * [top, bottom].filter((c) => c && c.chroma > 0.13).length
+  return n
 }

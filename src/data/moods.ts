@@ -9,13 +9,17 @@ export const MOOD_INFO: Record<Mood, { label: string; short: string; note: strin
 }
 
 export const STYLE_LABEL: Record<Style, string> = { women: "Women's", men: "Men's", unisex: 'Unisex' }
-export const HEADWEAR_LABEL: Record<Headwear, string> = { hijab: 'Hijab', scarf: 'Scarf', cap: 'Cap', hat: 'Hat', none: 'No headwear' }
+export const HEADWEAR_LABEL: Record<Headwear, string> = { hijab: 'Hijab', scarf: 'Scarf', cap: 'Cap', hat: 'Hat', none: 'No headwear', 'sports-hijab': 'Sports hijab', 'sports-cap': 'Sports cap', visor: 'Visor', headband: 'Headband' }
 
 export const GARMENT_LABEL: Record<Garment, string> = {
   hijab: 'Hijab', scarf: 'Scarf', cap: 'Cap', hat: 'Hat',
   blouse: 'Blouse', shirt: 'Shirt', tee: 'T-shirt', sweater: 'Sweater', cardigan: 'Cardigan',
   trousers: 'Trousers', jeans: 'Jeans', skirt: 'Skirt', shorts: 'Shorts',
   sneakers: 'Sneakers', flats: 'Flats', heels: 'Heels', loafers: 'Loafers', boots: 'Boots',
+  'sports-hijab': 'Sports hijab', 'sports-cap': 'Sports cap', visor: 'Visor', headband: 'Headband',
+  'sports-tee': 'Sports T-shirt', 'long-sleeve': 'Long sleeve', 'training-top': 'Training top', 'sports-tank': 'Sports tank', 'sports-jacket': 'Sports jacket',
+  leggings: 'Leggings', joggers: 'Joggers', 'track-pants': 'Track pants', 'sports-shorts': 'Sports shorts', 'training-trousers': 'Training trousers',
+  'running-shoes': 'Running shoes', 'training-shoes': 'Training shoes', 'sports-sneakers': 'Sports sneakers', 'hiking-shoes': 'Hiking shoes', 'grip-socks': 'Grip socks',
 }
 
 /** Garments drawn for each style. Colours are never restricted by style. */

@@ -13,6 +13,7 @@ import { MiniPalette, Swatch } from './art'
 import { Sheet } from './ui'
 
 const PLURAL: Record<Slot, string> = { head: 'this headwear', top: 'this top', bottom: 'these bottoms', shoes: 'these shoes' }
+const ownIt = (slot: Slot, o: Outfit) => (o.pieces[slot]?.garment === 'grip-socks' ? 'these socks' : PLURAL[slot])
 
 export function ColourButton({ paint, selected, onClick, showHex }: { paint: Paint; selected: boolean; onClick: () => void; showHex?: boolean }) {
   return (
@@ -45,7 +46,7 @@ export function ChooseSheet({ date, slot, onClose }: { date: string; slot: Slot;
     else toast(r.message)
   }
   return (
-    <Sheet title={`Don't own ${PLURAL[slot]}?`} note="Choose another colour that matches the rest." onClose={onClose}>
+    <Sheet title={`Don't own ${ownIt(slot, outfit)}?`} note="Choose another colour that matches the rest." onClose={onClose}>
       <div className="mb-4 flex items-center justify-between gap-3 rounded-3xl bg-[color-mix(in_srgb,var(--paper-2)_75%,transparent)] px-4 py-2">
         <span className="text-sm font-bold text-muted">{pick ? 'With this colour' : `Now: ${current.name}`}</span>
         <MiniPalette outfit={preview} size="h-11 w-11" />

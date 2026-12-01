@@ -1,25 +1,33 @@
 import { FALLBACK_NAMES, PALETTE_NAMES } from '../data/names'
+import { SPORT_FALLBACK, SPORT_NAMES, SPORT_RECIPES } from '../data/sport'
 import { hueGap } from '../lib/colour'
 import { weightedPick, type Rng } from '../lib/random'
-import { SLOTS, type Colour, type Mood } from '../types'
-import { distinctColours, strategyOf, type Look } from './harmony'
+import { SLOTS, type Colour, type Line, type Mood } from '../types'
+import { distinctColours, isSet, strategyOf, type Look } from './harmony'
 
-export function nameLook(look: Look, mood: Mood, recentNames: string[], rng: Rng): string {
+export function nameLook(look: Look, mood: Mood, recentNames: string[], rng: Rng, line: Line = 'everyday'): string {
+  if (line === 'sport') {
+    const slots = SLOTS.filter((s) => look[s])
+    const match = SPORT_RECIPES.find((r) => slots.every((s) => r.colours[s] === look[s]!.id))
+    if (match && !recentNames.includes(match.name)) return match.name
+  }
+  const names = line === 'sport' ? SPORT_NAMES : PALETTE_NAMES
+  const fallback = line === 'sport' ? SPORT_FALLBACK : FALLBACK_NAMES
   const all = Object.values(look)
   const has = new Set(all.map((c) => c.family))
   const accents = new Set(all.filter((c) => !c.neutral).map((c) => c.family))
-  const fits = PALETTE_NAMES.filter((p) => (!p.moods || p.moods.includes(mood)) && p.needs.every((g) => g.some((f) => has.has(f))))
+  const fits = names.filter((p) => (!p.moods || p.moods.includes(mood)) && p.needs.every((g) => g.some((f) => has.has(f))))
   const fresh = fits.filter((p) => !recentNames.includes(p.name))
-  const score = (p: (typeof PALETTE_NAMES)[number]) =>
+  const score = (p: (typeof names)[number]) =>
     p.needs.filter((g) => g.some((f) => accents.has(f))).length * 3 + p.needs.length * 0.5 + (p.moods ? 1 : 0)
   if (fresh.length) {
     // Accent colours should drive the name; neutrals only break ties.
     const best = Math.max(...fresh.map(score))
     return weightedPick(fresh.filter((p) => score(p) >= best - 1), score, rng).name
   }
-  const spare = FALLBACK_NAMES[mood].filter((n) => !recentNames.includes(n))
+  const spare = fallback[mood].filter((n) => !recentNames.includes(n))
   if (spare.length) return weightedPick(spare, () => 1, rng)
-  return fits.length ? weightedPick(fits, score, rng).name : FALLBACK_NAMES[mood][0]
+  return fits.length ? weightedPick(fits, score, rng).name : fallback[mood][0]
 }
 
 const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`)
@@ -35,7 +43,7 @@ export function widestPairFirst(accents: Colour[]): Colour[] {
 }
 
 /** Explain, from what is actually in the outfit, why it works. */
-export function explainLook(look: Look): string {
+export function explainLook(look: Look, line: Line = 'everyday', socks = false): string {
   const slots = SLOTS.filter((s) => look[s])
   const body = slots.filter((s) => s !== 'shoes').map((s) => look[s]!)
   const accents = widestPairFirst(distinctColours(slots.map((s) => look[s]!).filter((c) => !c.neutral)))
@@ -43,7 +51,9 @@ export function explainLook(look: Look): string {
   const nNames = list(unique(neutrals.map(lower)))
   const [a, b, c] = accents.map(lower)
   const plural = neutrals.length !== 1
-  const quiet = neutrals.length
+  // In sportswear the calm bottoms get their own sentence, so don't introduce them twice.
+  const calmBottom = line === 'sport' && !!look.bottom?.neutral && !!look.top && !look.top.neutral
+  const quiet = neutrals.length && !(calmBottom && neutrals.length === 1)
     ? ` ${cap(nNames)} ${plural ? 'give' : 'gives'} ${accents.length > 1 ? 'them' : 'it'} room to breathe.`
     : ''
   let first: string
@@ -79,7 +89,12 @@ export function explainLook(look: Look): string {
           : `${cap(a)} takes the lead, all by itself.`
   }
   const shoes = look.shoes
+  if (line === 'sport' && look.top && look.bottom) {
+    if (isSet(look.top, look.bottom)) first += ' Matching top and bottom make it feel like a set.'
+    else if (calmBottom && !(accents.length === 1 && neutrals.length === 1)) first += ` The ${lower(look.bottom)} bottoms stay calm so the top can bring the energy.`
+  }
   if (!shoes) return first
+  if (socks) return `${first} ${cap(lower(shoes))} grip socks finish it softly.`
   const echo = body.some((x) => x.id === shoes.id)
   const end = echo ? `The ${lower(shoes)} shoes echo it all and tie things together.`
     : shoes.neutral ? `${shoes.lightness > 0.85 ? `${cap(lower(shoes))} shoes keep it feather-light` : `${cap(lower(shoes))} shoes keep the outfit grounded`}.`

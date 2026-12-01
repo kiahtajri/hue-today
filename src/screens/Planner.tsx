@@ -2,10 +2,12 @@ import { Check, ChevronLeft, ChevronRight, Heart, Pencil, Sparkles, Trash2, Rota
 import { useState } from 'react'
 import { MiniPalette } from '../components/art'
 import { PlanSheet } from '../components/sheets'
+import { ActivityPicker, LinePicker } from '../components/LinePicker'
 import { Confirm, PageTitle, Sheet } from '../components/ui'
+import { describeLine } from '../data/lines'
 import { addDays, longDate, shortDate, weekday, weekOf } from '../lib/dates'
 import { toast } from '../lib/toast'
-import { clearDay, generateFor, generateWeek, planOutfit, setStatus, snapshotDay } from '../state/actions'
+import { clearDay, generateFor, generateWeek, planOutfit, setLine, setPrefs, setStatus, snapshotDay } from '../state/actions'
 import { useStore } from '../state/store'
 import type { Outfit } from '../types'
 
@@ -13,6 +15,8 @@ export function Planner({ today, onOpen }: { today: string; onOpen: (d: string) 
   const [offset, setOffset] = useState(0)
   const days = useStore((s) => s.days)
   const saved = useStore((s) => s.saved)
+  const line = useStore((s) => s.prefs.line)
+  const activity = useStore((s) => s.prefs.activity)
   const [remix, setRemix] = useState<string | null>(null)
   const [choosing, setChoosing] = useState<string | null>(null)
   const [plan, setPlan] = useState<Outfit | null>(null)
@@ -37,6 +41,15 @@ export function Planner({ today, onOpen }: { today: string; onOpen: (d: string) 
       <PageTitle title="weekly planner" note="a whole week of little palettes.">
         <button className="btn btn-butter" onClick={all} disabled={!empty}><Sparkles size={18} aria-hidden="true" /> {empty ? `Paint ${empty === 1 ? 'the empty day' : `${empty} empty days`}` : 'This week is full'}</button>
       </PageTitle>
+      <section className="card mb-4 p-4" aria-label="New outfits will be">
+        <div className="grid items-end gap-3 sm:grid-cols-2">
+          <div>
+            <p className="mb-1 text-sm font-bold text-muted">New outfits will be</p>
+            <LinePicker value={line} onChange={setLine} />
+          </div>
+          {line === 'sport' && <ActivityPicker value={activity} onChange={(a) => setPrefs({ activity: a })} />}
+        </div>
+      </section>
       <div className="mb-4 flex items-center justify-between">
         <button className="icon-btn" aria-label="Previous week" onClick={() => setOffset(offset - 1)}><ChevronLeft /></button>
         <div className="text-center">
@@ -62,7 +75,7 @@ export function Planner({ today, onOpen }: { today: string; onOpen: (d: string) 
                     <MiniPalette outfit={e.outfit} size="h-12 w-12" />
                   </button>
                   <p className="font-serif text-lg font-semibold leading-tight">{e.outfit.name}</p>
-                  <p className="text-sm text-muted">{e.status === 'worn' ? 'Worn' : e.status === 'planned' ? (past ? 'Was planned' : 'Planned') : past ? 'Suggested' : 'Suggested, not kept yet'}</p>
+                  <p className="text-sm text-muted">{e.status === 'worn' ? 'Worn' : e.status === 'planned' ? (past ? 'Was planned' : 'Planned') : past ? 'Suggested' : 'Suggested, not kept yet'}{e.outfit.line !== 'everyday' && ` · ${describeLine(e.outfit)}`}</p>
                   <div className="-mb-1 -ml-2 mt-auto flex flex-wrap pt-1">
                     <button className="icon-btn" onClick={() => onOpen(d)} aria-label={`${past ? 'View' : 'Edit'} ${weekday(d)}`} title={past ? 'View' : 'Edit colours'}><Pencil size={18} /></button>
                     {d <= today && <button className="icon-btn" aria-pressed={e.status === 'worn'} onClick={() => setStatus(d, e.status === 'worn' ? 'planned' : 'worn')} aria-label={`Mark ${weekday(d)} as worn`} title="Worn"><Check size={18} /></button>}

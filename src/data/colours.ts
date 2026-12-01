@@ -1,7 +1,7 @@
 /**
  * The wardrobe colour database. To add a colour, add one line:
  *   [name, hex, family, undertone, moods, neutral?]
- * Moods: e = everyday, p = soft pastels, t = earthy tones, c = colourful.
+ * Moods: e = everyday, p = soft pastels, t = earthy tones, c = colourful. Add s for sportswear only.
  * Lightness, chroma, saturation and hue are measured from the hex value.
  */
 import { hexToLab, hslOf, painterHue } from '../lib/colour'
@@ -108,6 +108,14 @@ const ROWS: Row[] = [
   ['Orchid', '#996C99', 'purple', 'cool', 'c'],
   ['Plum', '#62385A', 'purple', 'cool', 'c'],
   ['Aubergine', '#47304A', 'purple', 'cool', 'c'],
+  // activewear
+  ['Oat milk', '#E6DED3', 'cream', 'warm', 'eps', 1],
+  ['Heather grey', '#B4B6BA', 'grey', 'cool', 'eps', 1],
+  ['Silver grey', '#C6C7CB', 'grey', 'cool', 'eps', 1],
+  ['Slate blue', '#697A96', 'blue', 'cool', 'ecs'],
+  ['Muted lilac', '#A194AE', 'purple', 'cool', 'ps'],
+  ['Dark plum', '#453E45', 'purple', 'cool', 'ecs', 1],
+  ['Lime green', '#A9C455', 'green', 'warm', 'cs'],
 ]
 
 const MOOD_CODE: Record<string, Exclude<Mood, 'surprise'>> = { e: 'everyday', p: 'pastel', t: 'earthy', c: 'colourful' }
@@ -122,7 +130,7 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 export const COLOURS: Colour[] = ROWS.map(([name, hex, family, undertone, moods, neutral]) => ({
   id: slug(name), name, hex, family, undertone, neutral: !!neutral,
-  moods: [...moods].map((m) => MOOD_CODE[m]), ...measure(hex),
+  moods: [...moods].filter((m) => m !== 's').map((m) => MOOD_CODE[m]), ...measure(hex), ...(moods.includes('s') ? { sportOnly: true } : {}),
 }))
 
 const BY_ID = new Map(COLOURS.map((c) => [c.id, c]))

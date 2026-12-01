@@ -4,6 +4,7 @@ import { GarmentArt, MiniPalette } from '../components/art'
 import { pieceNames, PlanSheet, ShareSheet } from '../components/sheets'
 import { Chips, Confirm, PageTitle } from '../components/ui'
 import { HEADWEAR_LABEL, MOOD_INFO, STYLE_LABEL } from '../data/moods'
+import { describeLine } from '../data/lines'
 import { mediumDate, toKey } from '../lib/dates'
 import { toast } from '../lib/toast'
 import { deleteSaved, planOutfit, snapshotDay, toggleFavourite } from '../state/actions'
@@ -45,6 +46,7 @@ export function Saved({ today, onOpen }: { today: string; onOpen: (d: string) =>
             </div>
             <div className="my-2"><MiniPalette outfit={outfit} size="h-[4.2rem] w-[4.2rem]" /></div>
             <p className="font-semibold">{pieceNames(outfit)}</p>
+            {outfit.line !== 'everyday' && <p className="mt-1 text-sm font-bold text-muted">{describeLine(outfit)}{outfit.modest && ' · modest'}</p>}
             <p className="mt-1 text-sm text-muted">{MOOD_INFO[outfit.mood].label} · {STYLE_LABEL[outfit.style]} · {HEADWEAR_LABEL[outfit.headwear]}</p>
             <p className="text-sm text-muted">Saved {mediumDate(toKey(new Date(savedAt)))}</p>
             <div className="-mb-1 mt-auto flex items-center pt-3">

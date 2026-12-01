@@ -74,7 +74,7 @@ export async function renderCard(outfit: Outfit, dateKey: string, showHex: boole
   c.font = sans(600)(26); c.fillText(longDate(dateKey), W - 124, 170)
   c.textAlign = 'left'
   c.fillStyle = '#5B4A3F'
-  fitText(c, outfit.name, 124, 338, W - 320, serif(600), 78)
+  fitText(c, outfit.name, 124, 338, W - 350, serif(600), 78)
   deco(c, SPARKLE, '#DDB45C', W - 200, 268, 70)
   deco(c, SPARKLE, '#E6C988', W - 140, 250, 30)
 

@@ -8,14 +8,29 @@ export type Mood = (typeof MOODS)[number]
 export const STYLES = ['women', 'men', 'unisex'] as const
 export type Style = (typeof STYLES)[number]
 
+/** Outfit styles. See src/data/lines.ts for how to add one. */
+export const LINES = ['everyday', 'sport'] as const
+export type Line = (typeof LINES)[number]
+export const ACTIVITIES = ['general', 'gym', 'running', 'pilates', 'yoga', 'hiking', 'walking', 'badminton', 'tennis', 'outdoor'] as const
+export type Activity = (typeof ACTIVITIES)[number]
+export const FOOTWEAR = ['shoes', 'socks', 'none'] as const
+export type Footwear = (typeof FOOTWEAR)[number]
+
 export const HEADWEAR = ['hijab', 'scarf', 'cap', 'hat', 'none'] as const
-export type Headwear = (typeof HEADWEAR)[number]
+export const SPORT_HEADWEAR = ['sports-hijab', 'sports-cap', 'visor', 'headband', 'none'] as const
+export type EverydayHeadwear = (typeof HEADWEAR)[number]
+export type SportHeadwear = (typeof SPORT_HEADWEAR)[number]
+export type Headwear = EverydayHeadwear | SportHeadwear
 
 export const GARMENTS = [
   'hijab', 'scarf', 'cap', 'hat',
   'blouse', 'shirt', 'tee', 'sweater', 'cardigan',
   'trousers', 'jeans', 'skirt', 'shorts',
   'sneakers', 'flats', 'heels', 'loafers', 'boots',
+  'sports-hijab', 'sports-cap', 'visor', 'headband',
+  'sports-tee', 'long-sleeve', 'training-top', 'sports-tank', 'sports-jacket',
+  'leggings', 'joggers', 'track-pants', 'sports-shorts', 'training-trousers',
+  'running-shoes', 'training-shoes', 'sports-sneakers', 'hiking-shoes', 'grip-socks',
 ] as const
 export type Garment = (typeof GARMENTS)[number]
 
@@ -38,6 +53,8 @@ export interface Colour {
   chroma: number
   saturation: number
   hue: number
+  /** Suggested for sportswear only. */
+  sportOnly?: boolean
   custom?: boolean
 }
 
@@ -54,5 +71,9 @@ export interface Outfit {
   mood: Mood
   style: Style
   headwear: Headwear
+  line: Line
+  /** Sportswear only. */
+  activity?: Activity
+  modest?: boolean
   createdAt: number
 }
