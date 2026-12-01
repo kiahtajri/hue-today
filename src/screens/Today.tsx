@@ -18,17 +18,17 @@ function WeekStrip({ date, today, onPick }: { date: string; today: string; onPic
   const days = useStore((s) => s.days)
   return (
     <div className="grid grid-cols-7 gap-1.5 sm:gap-3" role="group" aria-label="This week">
-      {weekOf(today).map((d) => {
+      {weekOf(today).map((d, i) => {
         const entry = days[d]
         const isToday = d === today
         const dots = entry ? SLOTS.flatMap((s) => entry.outfit.pieces[s]?.paint.hex ?? []) : []
         return (
           <button key={d} onClick={() => onPick(d)} aria-pressed={d === date} aria-current={isToday ? 'date' : undefined}
             aria-label={`${longDate(d)}${isToday ? ', today' : ''}${entry ? `, ${entry.status === 'draft' ? 'has' : entry.status} ${entry.outfit.name}` : ''}`}
-            className={`flex min-h-[74px] flex-col items-center justify-center rounded-[22px_20px_24px_19px] border-2 leading-tight transition-colors ${isToday ? 'bg-[var(--pink)] text-[var(--on-pink)]' : 'bg-[var(--paper)]'} ${d === date ? 'border-[var(--ink)]' : 'border-transparent'}`}>
+            className={`flex min-h-[74px] flex-col items-center justify-center rounded-[22px_20px_24px_19px] border-2 leading-tight transition-colors ${isToday ? 'bg-[var(--pink)] text-[var(--on-pink)]' : `day-${i} day-wash`} ${d === date ? 'border-[var(--ink)]' : 'border-transparent'}`}>
             <span className="text-sm">{weekday(d)[0]}</span>
             <span className="text-lg font-bold">{Number(d.slice(8))}</span>
-            <span className="mt-0.5 h-3.5">{dots.length > 0 && <span className={`flex rounded-full bg-[#fdf9ef] p-0.5 ${entry.status === 'draft' ? 'opacity-80' : 'ring-1 ring-[var(--ink)]'}`}>{dots.map((h, i) => <Swatch key={i} hex={h} variant={i} className="h-[7px] w-[7px] sm:h-2.5 sm:w-2.5" />)}</span>}</span>
+            <span className="mt-0.5 h-3.5">{dots.length > 0 && <span className={`flex rounded-full bg-[#fdf9ef] p-0.5 ${entry.status === 'draft' ? 'opacity-80' : 'ring-1 ring-[var(--ink)]'}`}>{dots.map((h, k) => <Swatch key={k} hex={h} variant={k} className="h-[7px] w-[7px] sm:h-2.5 sm:w-2.5" />)}</span>}</span>
           </button>
         )
       })}

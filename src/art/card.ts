@@ -47,12 +47,12 @@ export async function renderCard(outfit: Outfit, dateKey: string, showHex: boole
   canvas.width = W
   canvas.height = H
   const c = canvas.getContext('2d')!
-  c.fillStyle = '#F8F0DF'
+  c.fillStyle = '#FFF0CF'
   c.fillRect(0, 0, W, H)
-  deco(c, blob(4), '#EBC9CF', -150, -170, 480, 0.6)
-  deco(c, blob(9), '#CBD3B8', 800, 1010, 480, 0.6)
-  deco(c, blob(17), '#C6D7E6', 850, -130, 380, 0.5)
-  deco(c, blob(23), '#F0E2A8', -140, 1080, 420, 0.6)
+  deco(c, blob(4), '#FF9DBA', -150, -170, 480, 0.6)
+  deco(c, blob(9), '#A8D672', 800, 1010, 480, 0.6)
+  deco(c, blob(17), '#8FCDF7', 850, -130, 380, 0.5)
+  deco(c, blob(23), '#FFD34F', -140, 1080, 420, 0.6)
 
   // paper page with journal dots
   c.save()

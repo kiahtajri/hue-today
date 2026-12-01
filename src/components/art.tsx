@@ -59,10 +59,10 @@ export const Sparkle = ({ className = '', colour = '#DDB45C' }: { className?: st
 /** Four gouache blobs under one drop of glass. */
 export const Logo = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
-    <g transform="translate(2 2) scale(.56)"><path d={blob(4)} fill="#DFB0BE" /></g>
-    <g transform="translate(40 4) scale(.56)"><path d={blob(9)} fill="#EBD98F" /></g>
-    <g transform="translate(4 40) scale(.56)"><path d={blob(17)} fill="#A9BA94" /></g>
-    <g transform="translate(40 40) scale(.56)"><path d={blob(23)} fill="#AFC6DE" /></g>
+    <g transform="translate(2 2) scale(.56)"><path d={blob(4)} fill="#FF94B4" /></g>
+    <g transform="translate(40 4) scale(.56)"><path d={blob(9)} fill="#FFD34F" /></g>
+    <g transform="translate(4 40) scale(.56)"><path d={blob(17)} fill="#9BD067" /></g>
+    <g transform="translate(40 40) scale(.56)"><path d={blob(23)} fill="#7CC3F5" /></g>
     <rect x="27" y="27" width="46" height="46" rx="17" fill="#fff" opacity="0.36" />
     <rect x="27.8" y="27.8" width="44.4" height="44.4" rx="16.4" fill="none" stroke="#fff" strokeWidth="1.8" opacity="0.85" />
     <g transform="translate(37 37) scale(.26)"><path d={SPARKLE} fill="#DDB04E" /></g>

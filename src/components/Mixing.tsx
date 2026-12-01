@@ -4,7 +4,7 @@ import { Sparkle } from './art'
 
 export const MIX_MS = 1250
 export const MESSAGES = ['mixing a little magic...', 'finding your colours...', "painting today's mood...", 'a little colour therapy...', 'something lovely is coming...', 'getting your wardrobe together...']
-const PASTELS = ['#DFB7C4', '#EDE0A6', '#B9C3A6', '#B7CBE0']
+const PASTELS = ['#FF94B4', '#FFD34F', '#9BD067', '#7CC3F5']
 
 /** Four blobs bounce in, swirl like paint on a palette, then part ways towards their cards. */
 export function Mixing({ message, colours, wide }: { message: string; colours: string[]; wide: boolean }) {

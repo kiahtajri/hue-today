@@ -47,11 +47,11 @@ export function Planner({ today, onOpen }: { today: string; onOpen: (d: string) 
         <button className="icon-btn" aria-label="Next week" onClick={() => setOffset(offset + 1)}><ChevronRight /></button>
       </div>
       <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {week.map((d) => {
+        {week.map((d, i) => {
           const e = days[d]
           const past = d < today
           return (
-            <li key={d} className={`card flex flex-col p-4 ${d === today ? 'ring-2 ring-[var(--pink)]' : ''}`}>
+            <li key={d} className={`card day-edge day-${i} flex flex-col p-4 ${d === today ? 'ring-2 ring-[var(--pink)]' : ''}`}>
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="text-xl font-semibold">{weekday(d)}</h3>
                 <span className="text-sm text-muted">{shortDate(d)}{d === today && ' · today'}</span>

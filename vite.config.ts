@@ -23,8 +23,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f8f0df',
-        theme_color: '#f8f0df',
+        background_color: '#fff0cf',
+        theme_color: '#fff0cf',
         categories: ['lifestyle'],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

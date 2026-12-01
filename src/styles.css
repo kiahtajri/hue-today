@@ -9,57 +9,57 @@
 
 /* ---- theme: change the look of the whole app here ---- */
 :root {
-  --bg: #f8f0df;
-  --paper: #fdf9ef;
-  --paper-2: #fffcf4;
-  --ink: #54443a;
-  --muted: #75624f;
-  --line: #dccbb0;
+  --bg: #fff0cf;
+  --paper: #fffaf0;
+  --paper-2: #fffdf6;
+  --ink: #4d3429;
+  --muted: #62402c;
+  --line: #ecc9a0;
   --dot: rgba(150, 122, 88, 0.2);
-  --pink: #e3bac5;
-  --on-pink: #54323c;
-  --butter: #ecdf9f;
-  --butter-2: #e4d283;
-  --on-butter: #54452a;
-  --sage: #c4cfb1;
-  --peach: #f3d7c0;
-  --sky: #c9dbea;
-  --lilac: #d9cfe6;
-  --danger: #9a3f45;
+  --pink: #ff9dba;
+  --on-pink: #571a30;
+  --butter: #ffdc5e;
+  --butter-2: #ffc93c;
+  --on-butter: #55390a;
+  --sage: #a8d672;
+  --peach: #ffb88a;
+  --sky: #8fcdf7;
+  --lilac: #c9aef5;
+  --danger: #a8263c;
   --glass: rgba(255, 251, 240, 0.62);
   --glass-edge: rgba(255, 255, 255, 0.85);
   --glass-line: rgba(168, 138, 100, 0.22);
   --shadow: 0 2px 4px rgba(120, 90, 55, 0.05), 0 14px 34px rgba(120, 90, 55, 0.11);
   --outline: rgba(110, 85, 60, 0.28);
   --sticker: #fffdf6;
-  --blob-a: 0.55;
+  --blob-a: 0.78;
   color-scheme: light;
 }
 [data-theme='dark'] {
-  --bg: #241e1d;
-  --paper: #302827;
-  --paper-2: #3a3130;
+  --bg: #251a24;
+  --paper: #342531;
+  --paper-2: #42303e;
   --ink: #f3e8d8;
-  --muted: #c9b8a6;
-  --line: #57493f;
+  --muted: #d8bfca;
+  --line: #6b4a60;
   --dot: rgba(240, 220, 190, 0.085);
-  --pink: #b98694;
-  --on-pink: #231316;
-  --butter: #d9c88c;
-  --butter-2: #c7b373;
-  --on-butter: #2e2513;
-  --sage: #7f8d70;
-  --peach: #a67f68;
-  --sky: #6f87a0;
-  --lilac: #8d80a8;
-  --danger: #eda1a1;
-  --glass: rgba(62, 51, 52, 0.62);
+  --pink: #f58bb0;
+  --on-pink: #3a0c1f;
+  --butter: #ffd966;
+  --butter-2: #f7c344;
+  --on-butter: #3a2703;
+  --sage: #8fc063;
+  --peach: #f09a6c;
+  --sky: #5fb0e6;
+  --lilac: #ab8bea;
+  --danger: #ffabb5;
+  --glass: rgba(72, 48, 66, 0.66);
   --glass-edge: rgba(255, 238, 226, 0.14);
   --glass-line: rgba(255, 230, 210, 0.14);
   --shadow: 0 2px 4px rgba(0, 0, 0, 0.16), 0 16px 38px rgba(0, 0, 0, 0.3);
   --outline: rgba(250, 232, 210, 0.4);
   --sticker: #efe4d2;
-  --blob-a: 0.13;
+  --blob-a: 0.26;
   color-scheme: dark;
 }
 
@@ -124,6 +124,13 @@
   .icon-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--pink) 32%, transparent); color: var(--ink); }
   .icon-btn:disabled { opacity: 0.4; }
   .icon-btn[aria-pressed='true'] { background: color-mix(in srgb, var(--pink) 55%, transparent); color: var(--ink); }
+
+  /* one cheerful colour per weekday */
+  .day-0 { --day: var(--pink); } .day-1 { --day: var(--peach); } .day-2 { --day: var(--butter); } .day-3 { --day: var(--sage); }
+  .day-4 { --day: var(--sky); } .day-5 { --day: var(--lilac); } .day-6 { --day: var(--pink); }
+  .day-wash { background-color: color-mix(in srgb, var(--day) 42%, var(--paper)); }
+  .day-edge { border-top: 7px solid var(--day); }
+  [data-theme='dark'] .day-wash { background-color: color-mix(in srgb, var(--day) 24%, var(--paper)); }
 
   .chip { min-height: 44px; padding: 0.3rem 0.95rem; border-radius: 22px 20px 23px 19px; font-weight: 700; font-size: 0.92rem; color: var(--ink); background: var(--paper-2); border: 1.5px solid transparent; box-shadow: 0 1px 3px rgba(120, 90, 55, 0.1); transition: background-color 0.2s; }
   .chip:hover { border-color: var(--line); }

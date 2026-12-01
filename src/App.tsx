@@ -21,7 +21,7 @@ const TABS: { route: Route; label: string; Icon: typeof House }[] = [
 
 function Nav({ route }: { route: Route }) {
   return (
-    <nav aria-label="Main" className="glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md gap-1 rounded-[30px] p-1.5 lg:static lg:mx-0 lg:rounded-[26px] lg:p-1">
+    <nav aria-label="Main" className="glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md gap-1 lg:max-w-none rounded-[30px] p-1.5 lg:static lg:mx-0 lg:rounded-[26px] lg:p-1">
       {TABS.map(({ route: r, label, Icon }) => (
         <a key={r} href={`#/${r}`} className="nav-link lg:min-h-11 lg:flex-none lg:flex-row lg:gap-2 lg:px-4 lg:text-[0.95rem]" aria-current={route === r ? 'page' : undefined}>
           {route === r && <motion.span layoutId="tab" className="absolute inset-0 rounded-[inherit] bg-[color-mix(in_srgb,var(--pink)_50%,transparent)]" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
@@ -48,7 +48,7 @@ export function App() {
   useEffect(() => { openDay() }, [today])
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#241e1d' : '#f8f0df')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#251a24' : '#fff0cf')
   }, [dark])
   useEffect(() => { document.documentElement.dataset.motion = reduced ? 'less' : 'full' }, [reduced])
   useEffect(() => {
@@ -67,7 +67,7 @@ export function App() {
             <Logo className="h-11 w-11 flex-none md:h-14 md:w-14" />
             <span>
               <span className="block whitespace-nowrap font-serif text-[clamp(1.45rem,7vw,1.75rem)] font-medium italic leading-none md:text-4xl">hue today.</span>
-              <span className="hand block whitespace-nowrap !text-[clamp(0.72rem,3.7vw,1.15rem)] !leading-tight tracking-tight">a little colour goes a long way.</span>
+              <span className="hand block whitespace-nowrap !text-[clamp(0.72rem,3.7vw,1.15rem)] !leading-tight tracking-tight" aria-hidden="true">⋆˚꩜｡ 🎨 ⋆˚꩜｡</span>
             </span>
           </a>
           <div className="flex items-center gap-0.5 md:gap-2">
