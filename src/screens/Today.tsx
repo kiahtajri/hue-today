@@ -1,0 +1,211 @@
+import { Bookmark, Check, CalendarPlus, Heart, History, RotateCw, Share2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { Sparkle, Swatch, GarmentArt } from '../components/art'
+import { MESSAGES, MIX_MS, Mixing } from '../components/Mixing'
+import { PieceCard } from '../components/PieceCard'
+import { ChooseSheet, HistorySheet, PlanSheet, ShareSheet } from '../components/sheets'
+import { Chips, Confirm } from '../components/ui'
+import { HEADWEAR_LABEL, MOOD_INFO, STYLE_LABEL } from '../data/moods'
+import { clock, greeting, longDate, weekOf, weekday } from '../lib/dates'
+import { useMedia, useNow, useReduced } from '../lib/hooks'
+import { toast } from '../lib/toast'
+import { changeHeadwear, changeStyle, cycleGarment, generateFor, isSaved, planOutfit, quickSwap, setMood, setStatus, snapshotDay, toggleLock, toggleSaved } from '../state/actions'
+import { useStore } from '../state/store'
+import { HEADWEAR, MOODS, SLOTS, STYLES, type Mood, type Slot } from '../types'
+
+function WeekStrip({ date, today, onPick }: { date: string; today: string; onPick: (d: string) => void }) {
+  const days = useStore((s) => s.days)
+  return (
+    <div className="grid grid-cols-7 gap-1.5 sm:gap-3" role="group" aria-label="This week">
+      {weekOf(today).map((d) => {
+        const entry = days[d]
+        const isToday = d === today
+        const dots = entry ? SLOTS.flatMap((s) => entry.outfit.pieces[s]?.paint.hex ?? []) : []
+        return (
+          <button key={d} onClick={() => onPick(d)} aria-pressed={d === date} aria-current={isToday ? 'date' : undefined}
+            aria-label={`${longDate(d)}${isToday ? ', today' : ''}${entry ? `, ${entry.status === 'draft' ? 'has' : entry.status} ${entry.outfit.name}` : ''}`}
+            className={`flex min-h-[74px] flex-col items-center justify-center rounded-[22px_20px_24px_19px] border-2 leading-tight transition-colors ${isToday ? 'bg-[var(--pink)] text-[var(--on-pink)]' : 'bg-[var(--paper)]'} ${d === date ? 'border-[var(--ink)]' : 'border-transparent'}`}>
+            <span className="text-sm">{weekday(d)[0]}</span>
+            <span className="text-lg font-bold">{Number(d.slice(8))}</span>
+            <span className="mt-0.5 h-3.5">{dots.length > 0 && <span className={`flex rounded-full bg-[#fdf9ef] p-0.5 ${entry.status === 'draft' ? 'opacity-80' : 'ring-1 ring-[var(--ink)]'}`}>{dots.map((h, i) => <Swatch key={i} hex={h} variant={i} className="h-[7px] w-[7px] sm:h-2.5 sm:w-2.5" />)}</span>}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+type Panel = null | 'share' | 'plan' | 'history' | 'replace' | { choose: Slot }
+
+export function Today({ date, today, onPick }: { date: string; today: string; onPick: (d: string) => void }) {
+  const now = useNow()
+  const entry = useStore((s) => s.days[date])
+  const prefs = useStore((s) => s.prefs)
+  const saved = useStore((s) => (entry ? !!isSaved(s, entry.outfit) : false))
+  const reduced = useReduced()
+  const wide = useMedia('(min-width: 640px)')
+  const [panel, setPanel] = useState<Panel>(null)
+  const [mixing, setMixing] = useState<{ message: string; colours: string[] } | null>(null)
+  const [celebrate, setCelebrate] = useState(0)
+  const [problem, setProblem] = useState('')
+  const timer = useRef(0)
+  const page = useRef<HTMLDivElement>(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const isToday = date === today
+  const editable = date >= today
+  const outfit = entry?.outfit
+  const slots = outfit ? SLOTS.filter((s) => outfit.pieces[s]) : []
+  const allLocked = !!outfit && slots.length > 0 && slots.every((s) => outfit.pieces[s]!.locked) && (prefs.headwear === 'none' || !!outfit.pieces.head)
+
+  const generate = () => {
+    if (mixing) return
+    if (allLocked) { toast('Every colour is locked. Unlock one to mix something new.'); return }
+    const undo = snapshotDay(date)
+    const had = !!entry
+    const r = generateFor(date)
+    if (!r.ok) { setProblem(r.message); return }
+    setProblem('')
+    const reveal = () => {
+      setMixing(null)
+      setCelebrate((n) => n + 1)
+      if (had) toast(`Meet ${r.value.name}.`, { label: 'Undo', run: undo })
+    }
+    if (reduced) { reveal(); return }
+    setMixing({ message: MESSAGES[Math.floor(Math.random() * MESSAGES.length)], colours: SLOTS.flatMap((s) => r.value.pieces[s]?.paint.hex ?? []) })
+    page.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    timer.current = window.setTimeout(reveal, MIX_MS)
+  }
+  const ask = () => (entry && entry.status !== 'draft' && !allLocked ? setPanel('replace') : generate())
+  const keptNote = () => toast('This outfit is kept as it is. Your choice applies from the next palette.')
+  const pickMood = (m: Mood) => { setMood(m); if (entry) toast(`${MOOD_INFO[m].label} it is, from your next palette.`) }
+  const swap = (s: Slot) => { const r = quickSwap(date, s); if (!r.ok && r.message) toast(r.message) }
+
+  const [hello, sub] = isToday ? [greeting(now), "let's find something lovely to wear today."]
+    : editable ? [`planning ahead for ${weekday(date).toLowerCase()}.`, 'future you says thank you.'] : [`looking back at ${weekday(date).toLowerCase()}.`, 'a page from your colour diary.']
+
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+        <div>
+          <h1 className="text-[1.75rem] font-semibold sm:text-4xl">{hello}</h1>
+          <p className="hand mt-1">{sub}</p>
+        </div>
+        <p className="text-muted lg:text-right"><span className="lg:block">{longDate(today)}</span><span className="lg:hidden"> · </span><time className="font-bold text-ink lg:text-xl">{clock(now)}</time></p>
+      </div>
+      <WeekStrip date={date} today={today} onPick={onPick} />
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
+        <div className="min-w-0">
+          <section ref={page} aria-label="Outfit palette" aria-busy={!!mixing} className="journal scroll-m-4 px-4 pb-5 pt-7 sm:px-7">
+            <span className="tape left-10" aria-hidden="true" />
+            <Sparkle className="twinkle absolute right-6 top-6 h-8 w-8" />
+            <Sparkle className="twinkle absolute right-14 top-12 h-4 w-4 [animation-delay:-1.4s]" colour="var(--pink)" />
+            <div className="pr-16">
+              <p className="text-sm font-bold text-muted">{isToday ? "Today's little palette" : `${weekday(date)}'s little palette`}{entry && entry.status !== 'draft' && ` · ${entry.status}`}</p>
+              <h2 className="text-3xl font-semibold" aria-live="polite">{mixing ? '...' : outfit ? outfit.name : 'A fresh page'}</h2>
+            </div>
+
+            <div className="relative mt-5">
+              <AnimatePresence>{mixing && <Mixing key="mix" {...mixing} wide={wide} />}</AnimatePresence>
+              {outfit ? (
+                <ul key={mixing ? 'mixing' : outfit.id} className={`grid grid-cols-2 gap-x-4 gap-y-7 ${slots.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} ${mixing ? 'invisible' : ''}`}>
+                  {slots.map((s, i) => (
+                    <PieceCard key={s} slot={s} piece={outfit.pieces[s]!} index={i} editable={editable} showHex={prefs.showHex}
+                      onSwap={() => swap(s)} onChoose={() => setPanel({ choose: s })} onLock={() => toggleLock(date, s)}
+                      onGarment={s === 'head' ? undefined : () => cycleGarment(date, s)} />
+                  ))}
+                </ul>
+              ) : (
+                <div className="flex min-h-72 flex-col items-center justify-center gap-3 text-center">
+                  <div className="flex" aria-hidden="true">
+                    <GarmentArt kind="cardigan" hex="#DFB7C4" className="h-24 w-24 -rotate-6" /><GarmentArt kind="jeans" hex="#B7CBE0" className="h-24 w-24 rotate-3" /><GarmentArt kind="sneakers" hex="#EDE0A6" className="h-24 w-24 -rotate-3" />
+                  </div>
+                  <p className="hand !text-2xl">{editable ? 'four blank spots, waiting for colour.' : 'nothing was painted on this day.'}</p>
+                </div>
+              )}
+              {celebrate > 0 && !mixing && !reduced && (
+                <div key={celebrate} className="pointer-events-none absolute inset-0" aria-hidden="true">
+                  {[[-70, -50], [60, -70], [90, 10], [-90, 30], [0, -95]].map(([x, y], i) => (
+                    <motion.div key={i} className="absolute left-1/2 top-[40%] h-6 w-6" initial={{ scale: 0, x: 0, y: 0 }} animate={{ scale: [0, 1, 0], x, y, rotate: 60 }} transition={{ duration: 0.7, delay: 0.32 }}><Sparkle colour={['#DDB45C', '#D9A0B1', '#A9BA94', '#AFC6DE', '#DDB45C'][i]} /></motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {outfit && !mixing && (
+              <>
+                <p className="mx-auto mt-6 max-w-xl text-balance text-center text-[1.02rem]">{outfit.why}</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+                  <button className="btn" aria-pressed={saved} onClick={() => toast(toggleSaved(outfit) ? 'Saved to your collection.' : 'Removed from your collection.')}>
+                    <Heart size={17} fill={saved ? 'var(--pink)' : 'none'} aria-hidden="true" /> {saved ? 'Saved' : 'Save'}
+                  </button>
+                  {editable && (
+                    <button className={`btn ${entry.status !== 'draft' ? 'btn-pink' : ''}`} aria-pressed={entry.status !== 'draft'} onClick={() => { const kept = entry.status !== 'draft'; setStatus(date, kept ? 'draft' : 'planned'); toast(kept ? 'No longer kept for this day.' : `Kept for ${isToday ? 'today' : weekday(date)}.`) }}>
+                      <Bookmark size={17} aria-hidden="true" /> {entry.status !== 'draft' ? 'Kept' : 'Keep for this day'}
+                    </button>
+                  )}
+                  {date <= today && (
+                    <button className="btn" aria-pressed={entry.status === 'worn'} onClick={() => setStatus(date, entry.status === 'worn' ? 'planned' : 'worn')}>
+                      <Check size={17} aria-hidden="true" /> {entry.status === 'worn' ? 'Worn' : 'Mark worn'}
+                    </button>
+                  )}
+                  {!editable && <button className="btn" onClick={() => { const undo = snapshotDay(today); planOutfit(today, outfit); onPick(today); toast(`Wearing ${outfit.name} today.`, { label: 'Undo', run: undo }) }}><RotateCw size={17} aria-hidden="true" /> Wear again today</button>}
+                  <button className="btn" onClick={() => setPanel('plan')}><CalendarPlus size={17} aria-hidden="true" /> Plan</button>
+                  <button className="btn" onClick={() => setPanel('share')}><Share2 size={17} aria-hidden="true" /> Share</button>
+                </div>
+              </>
+            )}
+          </section>
+
+          {problem && (
+            <div role="alert" className="card mt-4 p-4">
+              <p className="font-bold">{problem}</p>
+              <a className="btn mt-2" href="#/wardrobe">Open Wardrobe</a>
+            </div>
+          )}
+          {editable && <div className="mt-5 lg:hidden"><Chips label="Colour mood" options={MOODS} value={prefs.mood} text={(m) => MOOD_INFO[m].short} onChange={pickMood} className="justify-center" /></div>}
+          {editable && (
+            <button className="btn btn-butter mt-4 lg:mt-5 w-full !min-h-[60px] !text-lg" onClick={ask} disabled={!!mixing}>
+              <Sparkle className="h-6 w-6" colour="#C08E2E" /> {outfit ? 'Surprise me with colours!' : isToday ? "Generate today's outfit" : `Generate ${weekday(date)}'s outfit`}
+            </button>
+          )}
+          <button className="btn btn-soft mt-2 w-full" onClick={() => setPanel('history')}><History size={17} aria-hidden="true" /> Outfit history</button>
+        </div>
+
+        {editable && (
+          <aside className="grid content-start gap-5" aria-label="Outfit preferences">
+            <section className="glass hidden lg:block rounded-[30px_26px_32px_25px] p-4">
+              <h2 className="px-1 text-xl font-semibold">Colour mood</h2>
+              <div className="mt-2 grid gap-1" role="group" aria-label="Colour mood">
+                {MOODS.map((m) => (
+                  <button key={m} aria-pressed={prefs.mood === m} onClick={() => pickMood(m)}
+                    className={`rounded-[20px_18px_22px_17px] px-3 py-2 text-left transition-colors ${prefs.mood === m ? 'bg-[var(--paper-2)] shadow-sm ring-2 ring-[var(--pink)]' : 'hover:bg-[color-mix(in_srgb,var(--paper-2)_55%,transparent)]'}`}>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-bold">{MOOD_INFO[m].label}</span>
+                      <span className="flex" aria-hidden="true">{MOOD_INFO[m].dots.map((h, i) => <Swatch key={h} hex={h} variant={i} className={`h-6 w-6 ${i ? '-ml-0.5' : ''}`} />)}</span>
+                    </span>
+                    <span className="block text-sm text-muted">{MOOD_INFO[m].note}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            <section className="card p-4">
+              <h2 className="mb-2 px-1 text-xl font-semibold">Outfit</h2>
+              <Chips label="Outfit" options={STYLES} value={prefs.style} text={(v) => STYLE_LABEL[v]} onChange={(v) => { if (!changeStyle(v, date)) keptNote() }} />
+              <h2 className="mb-2 mt-4 px-1 text-xl font-semibold">Headwear</h2>
+              <Chips label="Headwear" options={HEADWEAR} value={prefs.headwear} text={(v) => HEADWEAR_LABEL[v]} onChange={(v) => { const r = changeHeadwear(v, date); if (r.message) toast(r.message); else if (!r.applied) keptNote() }} />
+            </section>
+          </aside>
+        )}
+      </div>
+
+      {panel && typeof panel === 'object' && <ChooseSheet date={date} slot={panel.choose} onClose={() => setPanel(null)} />}
+      {panel === 'share' && outfit && <ShareSheet outfit={outfit} date={date} onClose={() => setPanel(null)} />}
+      {panel === 'plan' && outfit && <PlanSheet outfit={outfit} today={today} onClose={() => setPanel(null)} />}
+      {panel === 'history' && <HistorySheet today={today} onClose={() => setPanel(null)} />}
+      {panel === 'replace' && outfit && <Confirm title="Mix something new?" note={`${outfit.name} is ${entry.status === 'worn' ? 'marked as worn' : 'kept'} for this day. It will stay in your history.`} yes="Mix a new one" onYes={generate} onClose={() => setPanel(null)} />}
+    </>
+  )
+}
