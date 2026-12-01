@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Chips, Confirm, PageTitle, Switch } from '../components/ui'
 import { HEADWEAR_LABEL, MOOD_INFO, STYLE_LABEL } from '../data/moods'
 import { clearInstall, useInstall, useMedia } from '../lib/hooks'
+import { playTap } from '../lib/taps'
 import { toast } from '../lib/toast'
 import { eraseEverything, exportData, importData, setPrefs, today } from '../state/actions'
 import { THEMES } from '../state/schema'
@@ -42,6 +43,7 @@ export function Settings() {
         <Group title="Little details">
           <Switch label="Use only my wardrobe" checked={p.wardrobeOnly} onChange={(wardrobeOnly) => setPrefs({ wardrobeOnly })} />
           <Switch label="Show HEX codes" checked={p.showHex} onChange={(showHex) => setPrefs({ showHex })} />
+          <Switch label="Tap sounds" note="A soft keyboard click when you tap." checked={p.sound} onChange={(sound) => { setPrefs({ sound }); if (sound) playTap() }} />
           <Switch label="Reduce animations" note="Your device's own setting is always respected." checked={p.reducedMotion} onChange={(reducedMotion) => setPrefs({ reducedMotion })} />
         </Group>
         <Group title="Put it on your home screen">

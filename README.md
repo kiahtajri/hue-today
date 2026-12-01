@@ -58,6 +58,7 @@ Run `npm test` afterwards. It generates hundreds of outfits and tells you if som
 - **Swatch brush strokes:** `swatchShape` in `src/art/paint.ts`
 - **Clothing illustrations:** `src/art/garments.ts`
 - **Shareable card:** `src/art/card.ts`
+- **Tap sound:** `TUNING` in `src/lib/keysound.ts` (crisp tick, deep thock, volume)
 - **Loading messages and animation:** `src/components/Mixing.tsx`
 - **App icons:** `public/`
 

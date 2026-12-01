@@ -17,6 +17,7 @@ export interface Prefs {
   wardrobeOnly: boolean
   reducedMotion: boolean
   showHex: boolean
+  sound: boolean
 }
 export interface SlotWardrobe { owned: string[]; frequent: string[]; notOwned: string[] }
 
@@ -49,7 +50,7 @@ export const emptyWardrobe = (): Record<Slot, SlotWardrobe> => ({ head: emptySlo
 
 export const defaultState = (): AppState => ({
   version: STORAGE_VERSION,
-  prefs: { theme: 'system', style: 'women', headwear: 'hijab', mood: 'pastel', defaultMood: 'pastel', wardrobeOnly: false, reducedMotion: false, showHex: false },
+  prefs: { theme: 'system', style: 'women', headwear: 'hijab', mood: 'pastel', defaultMood: 'pastel', wardrobeOnly: false, reducedMotion: false, showHex: false, sound: true },
   wardrobe: emptyWardrobe(),
   customColours: [],
   days: {},
@@ -107,6 +108,7 @@ export function sanitize(input: unknown): AppState {
     wardrobeOnly: p.wardrobeOnly === true,
     reducedMotion: p.reducedMotion === true,
     showHex: p.showHex === true,
+    sound: p.sound !== false, // on unless turned off, including for data saved before it existed
   }
   const w = obj(o.wardrobe)
   const wardrobe = emptyWardrobe()
