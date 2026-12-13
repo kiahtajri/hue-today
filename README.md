@@ -76,7 +76,9 @@ src/screens     Today, Planner, Saved, Wardrobe, Settings
 tests           automated tests
 ```
 
-Data is kept in LocalStorage under `hue-today`, with sportswear under `hue-today:sport`. Clearing your browser's site data erases it, so use
+Data is kept in LocalStorage under `hue-today`, with sportswear under `hue-today:sport`.
+`hue-today:daily` remembers which day last painted its own palette, so each day gets one
+automatically and keeps it until you tap **new outfit** or **refresh my look**. Clearing your browser's site data erases it, so use
 **Settings → Export backup** now and then. Each address keeps its own data: to move from localhost to
 your published app, export from one and import into the other.
 

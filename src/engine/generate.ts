@@ -27,6 +27,8 @@ export interface Context {
   recentNames: string[]
   /** Family of the top and bottom in nearby outfits, to keep a week varied. */
   avoidFamilies?: string[]
+  /** The outfit on screen. A refresh never paints exactly the same colours again. */
+  avoid?: string
   rng?: Rng
 }
 
@@ -46,6 +48,12 @@ function missingMessage(missing: Slot[], sport: boolean): string {
   const names = missing.map((s) => ({ head: 'headwear', top: 'tops', bottom: 'bottoms', shoes: 'shoes' })[s])
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]
   return `Your ${sport ? 'activewear' : 'wardrobe'} needs at least one colour for ${list}. Add some in Wardrobe, or turn off "Use only my wardrobe".`
+}
+
+function sameMessage(ctx: Context): string {
+  return ctx.wardrobeOnly
+    ? `This is the only combination your ${isSport(ctx) ? 'activewear' : 'wardrobe'} allows right now. Unlock a colour or add another in Wardrobe.`
+    : 'This is the only combination left with these locks. Unlock a colour to mix something new.'
 }
 
 /** Which colours may fill a slot for this mood. */
@@ -154,11 +162,13 @@ export function findLook(ctx: Context, locked: Look = {}): Result<Look> {
     }
     scored.push({ look, score: total, repeat: recentIndex.get(signature(look)) ?? -1 })
   }
-  const fresh = scored.filter((x) => x.repeat < 0)
+  const others = ctx.avoid ? scored.filter((x) => signature(x.look) !== ctx.avoid) : scored
+  if (!others.length) return { ok: false, missing: [], message: sameMessage(ctx) }
+  const fresh = others.filter((x) => x.repeat < 0)
   if (!fresh.length) {
     // Everything has been worn lately: bring back the one unseen for longest.
-    scored.sort((a, b) => a.repeat - b.repeat)
-    return { ok: true, value: scored[0].look }
+    others.sort((a, b) => a.repeat - b.repeat)
+    return { ok: true, value: others[0].look }
   }
   fresh.sort((a, b) => b.score - a.score)
   const best = fresh[0].score

@@ -37,6 +37,46 @@ describe('daily outfit', () => {
   })
 })
 
+describe('refresh my look', () => {
+  const sig = () => JSON.stringify(ids())
+  it('never paints the same colours twice in a row, in every style', () => {
+    for (const line of ['everyday', 'sport'] as const) {
+      for (const mood of ['everyday', 'pastel', 'colourful', 'surprise'] as const) {
+        a.setPrefs({ line, mood }); a.generateFor(t)
+        for (let i = 0; i < 25; i++) { const before = sig(); expect(a.generateFor(t).ok).toBe(true); expect(sig()).not.toBe(before) }
+      }
+    }
+  }, 30000)
+  it('keeps style, mood and headwear, and changes every unlocked piece over time', () => {
+    a.setPrefs({ line: 'sport', mood: 'pastel', sportHeadwear: 'sports-hijab', activity: 'yoga' })
+    a.generateFor(t); const seen = { head: new Set(), top: new Set(), bottom: new Set(), shoes: new Set() }
+    for (let i = 0; i < 20; i++) {
+      a.generateFor(t); const o = day().outfit
+      expect([o.line, o.mood, o.activity, o.pieces.head!.garment]).toEqual(['sport', 'pastel', 'yoga', 'sports-hijab'])
+      for (const k of Object.keys(seen) as (keyof typeof seen)[]) if (o.pieces[k]) seen[k].add(o.pieces[k]!.paint.id)
+    }
+    for (const k of Object.values(seen)) expect(k.size).toBeGreaterThan(1)
+  })
+  it('respects locks and still finds something new', () => {
+    a.generateFor(t); for (const s of ['head', 'top', 'bottom'] as const) a.toggleLock(t, s)
+    const { head, top, bottom } = ids()
+    for (let i = 0; i < 10; i++) { const before = sig(); a.generateFor(t); expect(ids()).toMatchObject({ head, top, bottom }); expect(sig()).not.toBe(before) }
+  })
+  it('says so, instead of repeating, when only one combination is possible', () => {
+    for (const s of ['head', 'top', 'bottom', 'shoes'] as const) a.toggleOwned(s, 'navy')
+    a.setPrefs({ wardrobeOnly: true }); expect(a.generateFor(t).ok).toBe(true)
+    const before = sig(); const r = a.generateFor(t)
+    expect(r.ok).toBe(false); if (!r.ok) { expect(r.missing).toEqual([]); expect(r.message).toContain('only combination') }
+    expect(sig()).toBe(before)
+  })
+  it('paints the day by itself once, and respects a day cleared on purpose', () => {
+    expect(a.dailyDue(t)).toBe(true); expect(a.dailyDue(addDays(t, 1))).toBe(false)
+    a.generateFor(t); a.markDaily(t); expect(a.dailyDue(t)).toBe(false)
+    a.clearDay(t); expect(a.dailyDue(t)).toBe(false)
+    mem.set('hue-today:daily', addDays(t, -1)); expect(a.dailyDue(t)).toBe(true)
+  })
+})
+
 describe('swapping', () => {
   it('changes only the chosen piece, 60 times over', () => {
     a.generateFor(t)

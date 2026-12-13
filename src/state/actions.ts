@@ -103,7 +103,8 @@ export function generateFor(date: string, over: { pin?: { slot: Slot; paint: Pai
     const l = lookOf(s.days[d].outfit)
     return (['top', 'bottom'] as const).map((x) => `${x}:${l[x]!.family}`)
   })
-  const result = generateOutfit(contextFor(s, { avoidFamilies }, date), locked, entry?.outfit.pieces)
+  const avoid = entry ? outfitSignature(entry.outfit) : undefined
+  const result = generateOutfit(contextFor(s, { avoidFamilies, avoid }, date), locked, entry?.outfit.pieces)
   if (result.ok) setState((st) => place(remember(st, result.value), date, result.value, over.status ?? 'draft'))
   return result
 }
@@ -257,6 +258,18 @@ export const setLine = (line: Line) => setPrefs({ line })
 export const setMood = (mood: Mood) => setPrefs({ mood })
 
 /** Called on open and at midnight: each new day starts from the default mood. */
+/*
+ * Each day paints its own palette the first time the app is open on it, then keeps it until the
+ * user asks for another. The marker lives outside the app's data so its shape stays the same,
+ * and it means a day the user cleared on purpose is not refilled behind their back.
+ */
+const DAILY = 'hue-today:daily'
+export function dailyDue(date: string): boolean {
+  if (date !== today() || getState().days[date]) return false
+  try { return localStorage.getItem(DAILY) !== date } catch { return true }
+}
+export const markDaily = (date: string) => { try { localStorage.setItem(DAILY, date) } catch { /* a repeat tomorrow is harmless */ } }
+
 export function openDay() {
   const t = today()
   setState((s) => (s.lastOpened === t ? s : { ...s, lastOpened: t, prefs: s.lastOpened ? { ...s.prefs, mood: s.prefs.defaultMood } : s.prefs }))

@@ -11,7 +11,7 @@ import { Saved } from './screens/Saved'
 import { Settings } from './screens/Settings'
 import { Today } from './screens/Today'
 import { Wardrobe } from './screens/Wardrobe'
-import { openDay, setPrefs } from './state/actions'
+import { dailyDue, generateFor, markDaily, openDay, setPrefs } from './state/actions'
 import { useSaveFailed, useStore } from './state/store'
 
 const TABS: { route: Route; label: string; Icon: typeof House }[] = [
@@ -40,7 +40,8 @@ export function App() {
   const dark = useDark()
   const reduced = useReduced()
   const saveFailed = useSaveFailed()
-  const hasData = useStore((s) => Object.keys(s.days).length + s.saved.length + s.customColours.length + [...Object.values(s.wardrobe), ...Object.values(s.activewear)].reduce((n, w) => n + w.owned.length, 0) > 0)
+  // A palette the app painted by itself is not yet worth a browser question.
+  const hasData = useStore((s) => Object.values(s.days).filter((e) => e.status !== 'draft').length + s.past.length + s.saved.length + s.customColours.length + [...Object.values(s.wardrobe), ...Object.values(s.activewear)].reduce((n, w) => n + w.owned.length, 0) > 0)
   // null means "whatever today is", so the screen rolls over by itself at midnight.
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
@@ -51,6 +52,8 @@ export function App() {
   // Ask only once there is something worth protecting.
   useEffect(() => { if (hasData) protectStorage() }, [hasData])
   useEffect(() => { openDay() }, [today])
+  // Away from Today at midnight, the new day's palette is still ready when they look.
+  useEffect(() => { if (route !== 'today' && dailyDue(today)) { openDay(); if (generateFor(today).ok) markDaily(today) } }, [route, today])
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#251a24' : '#fff0cf')

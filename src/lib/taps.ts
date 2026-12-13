@@ -60,6 +60,30 @@ async function play(strokes: [Stroke, number][], level: number, key = pickKey())
 
 export const playTap = (level = 1) => play([['down', 0], ['up', 0.085]], level)
 
+/** A soft two-note shimmer for a freshly painted palette. Follows the same sound setting as taps. */
+export async function playChime() {
+  if (!getState().prefs.sound) return
+  try {
+    // Only joins sound a tap has already woken, so a palette painted by itself stays silent.
+    const c = ctx
+    if (!c || c.state !== 'running') return
+    const at = c.currentTime + 0.01
+    ;[[1046.5, 0, 0.16], [1568, 0.09, 0.12], [2093, 0.18, 0.05]].forEach(([hz, delay, level]) => {
+      const o = c.createOscillator()
+      const g = c.createGain()
+      o.type = 'sine'
+      o.frequency.value = hz
+      g.gain.setValueAtTime(0, at + delay)
+      g.gain.linearRampToValueAtTime(level, at + delay + 0.012)
+      g.gain.exponentialRampToValueAtTime(0.0001, at + delay + 0.7)
+      o.connect(g).connect(out)
+      o.onended = () => g.disconnect()
+      o.start(at + delay)
+      o.stop(at + delay + 0.75)
+    })
+  } catch { /* sound is a nicety */ }
+}
+
 export function startTaps() {
   const CONTROL = 'a, button, input, select, summary, label, [role=radio], [role=switch]'
   const levelFor = (t: EventTarget | null) => (t instanceof Element && t.closest(CONTROL) ? 1 : 0.5)
