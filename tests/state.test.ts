@@ -46,7 +46,7 @@ describe('refresh my look', () => {
         for (let i = 0; i < 25; i++) { const before = sig(); expect(a.generateFor(t).ok).toBe(true); expect(sig()).not.toBe(before) }
       }
     }
-  }, 30000)
+  })
   it('keeps style, mood and headwear, and changes every unlocked piece over time', () => {
     a.setPrefs({ line: 'sport', mood: 'pastel', sportHeadwear: 'sports-hijab', activity: 'yoga' })
     a.generateFor(t); const seen = { head: new Set(), top: new Set(), bottom: new Set(), shoes: new Set() }
